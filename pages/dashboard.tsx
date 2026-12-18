@@ -2,17 +2,12 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { getAccessToken, usePrivy } from "@privy-io/react-auth";
 import Head from "next/head";
+import { canRemoveLinkedAccount } from "../lib/linked-accounts";
+import { requestServerTokenVerification } from "../lib/verify-client";
 
 async function verifyToken() {
-  const url = "/api/verify";
   const accessToken = await getAccessToken();
-  const result = await fetch(url, {
-    headers: {
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined),
-    },
-  });
-
-  return await result.json();
+  return requestServerTokenVerification(accessToken);
 }
 
 export default function DashboardPage() {
@@ -43,8 +38,7 @@ export default function DashboardPage() {
     }
   }, [ready, authenticated, router]);
 
-  const numAccounts = user?.linkedAccounts?.length || 0;
-  const canRemoveAccount = numAccounts > 1;
+  const canRemoveAccount = canRemoveLinkedAccount(user?.linkedAccounts);
 
   const email = user?.email;
   const phone = user?.phone;
