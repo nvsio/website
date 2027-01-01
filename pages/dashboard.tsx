@@ -2,6 +2,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { getAccessToken, usePrivy } from "@privy-io/react-auth";
 import Head from "next/head";
+import { resolveDashboardAccess } from "../lib/dashboard-access";
 import { canRemoveLinkedAccount } from "../lib/linked-accounts";
 import { requestServerTokenVerification } from "../lib/verify-client";
 
@@ -32,11 +33,13 @@ export default function DashboardPage() {
     unlinkDiscord,
   } = usePrivy();
 
+  const access = resolveDashboardAccess(ready, authenticated);
+
   useEffect(() => {
-    if (ready && !authenticated) {
+    if (access === "redirect") {
       router.push("/");
     }
-  }, [ready, authenticated, router]);
+  }, [access, router]);
 
   const canRemoveAccount = canRemoveLinkedAccount(user?.linkedAccounts);
 
@@ -55,7 +58,7 @@ export default function DashboardPage() {
       </Head>
 
       <main className="flex flex-col min-h-screen px-4 sm:px-20 py-6 sm:py-10 bg-privy-light-blue">
-        {ready && authenticated ? (
+        {access === "allow" ? (
           <>
             <div className="flex flex-row justify-between">
               <h1 className="text-2xl font-semibold">Privy Auth Demo</h1>
